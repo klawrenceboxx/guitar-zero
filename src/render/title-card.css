@@ -1,0 +1,21 @@
+/* Title card: the song as a tube sign in an open box, the Boxx corner motif. Sizes in --u, see style.css. */
+#title-card { position: fixed; left: calc(7 * var(--u)); bottom: calc(9 * var(--u)); padding: calc(2.2 * var(--u)) calc(3.4 * var(--u)) calc(2.4 * var(--u)) calc(2.6 * var(--u)); pointer-events: none; text-transform: uppercase;
+  --pink: #ff3d8f; --blue: #4cc3ff; animation: card-in .5s .25s both ease-out; }
+#title-card::before { content: ''; position: absolute; inset: calc(-12 * var(--u)) calc(-22 * var(--u)) calc(-12 * var(--u)) calc(-10 * var(--u)); z-index: -1; background: radial-gradient(closest-side, #05040bd9, #05040b99 50%, #05040b00); }
+/* two open corners, drawn by the light */
+#title-card::after { content: ''; position: absolute; inset: 0; --w: calc(.32 * var(--u)); --l: calc(5 * var(--u));
+  background: linear-gradient(var(--pink), var(--pink)) 0 0 / var(--l) var(--w), linear-gradient(var(--pink), var(--pink)) 0 0 / var(--w) var(--l),
+    linear-gradient(var(--blue), var(--blue)) 100% 100% / var(--l) var(--w), linear-gradient(var(--blue), var(--blue)) 100% 100% / var(--w) var(--l);
+  background-repeat: no-repeat; filter: drop-shadow(0 0 calc(.5 * var(--u)) #ff3d8faa); animation: card-corners .7s .4s both cubic-bezier(.2, .8, .2, 1); }
+#title-card .tag { display: inline-block; font-size: calc(1.5 * var(--u)); line-height: 1; letter-spacing: .34em; color: var(--blue); }
+#title-card h2 { margin: calc(.9 * var(--u)) 0 calc(1.1 * var(--u)); font: 400 calc(11.5 * var(--u) / var(--long)) / .9 var(--loud); letter-spacing: .015em; display: flex; flex-wrap: wrap; gap: 0 .24em; max-width: calc(62 * var(--u)); }
+#title-card .word { display: inline-block; white-space: nowrap; }
+#title-card .letter { display: inline-block; color: #ffe9f2; text-shadow: 0 0 .03em #ff9cc6, 0 0 .09em var(--pink), 0 0 .5em #ff3d8f55; animation: card-letter .5s calc(.55s + var(--i) * .075s) both linear; }
+#title-card .credit { display: block; font-size: calc(2 * var(--u)); line-height: 1.1; letter-spacing: .16em; color: #e9e3f2; animation: card-in .6s 1.3s both ease-out; }
+#title-card.leaving { animation: card-out .45s both ease-in; }
+
+@keyframes card-in { from { opacity: 0; transform: translateY(calc(1 * var(--u))); } }
+@keyframes card-out { to { opacity: 0; transform: translateX(calc(-3 * var(--u))); } }
+@keyframes card-corners { from { opacity: 0; inset: 22% 30%; } }
+@keyframes card-letter { 0% { opacity: .08; } 22% { opacity: 1; } 34% { opacity: .2; } 55% { opacity: .9; } 66% { opacity: .5; } 100% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { #title-card, #title-card * , #title-card::after { animation-duration: .01s !important; } }

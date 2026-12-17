@@ -1,0 +1,81 @@
+/* The gig poster after a song. --h = poster height, --k = one poster unit (the art is 900 x 1200 of them). */
+body #poster { --h: min(94vh, 80vw); --k: calc(var(--h) / 1200);
+  position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; gap: calc(64 * var(--k));
+  background: radial-gradient(ellipse at 45% 50%, #07060ccc, #07060c66 75%); text-align: left; }
+
+#poster .sheets { display: contents; }
+#poster :is(.who, .verdict) { display: none; }
+
+/* Inks, same values as MOODS in results-poster.js */
+#poster .sheet { --stock: #efdfb8; --a: #f0435a; --b: #20307c; }
+#poster [data-mood="gold"] { --stock: #17120f; --a: #e23a24; --b: #f5bd38; }
+#poster [data-mood="off"] { --stock: #c4bfb0; --a: #8e8a80; --b: #24211f; }
+
+#poster .sheet { position: relative; flex: none; width: calc(900 * var(--k)); height: var(--h); rotate: -1.2deg; will-change: transform; }
+#poster canvas { display: block; width: 100%; height: 100%; filter: drop-shadow(0 calc(8 * var(--k)) calc(14 * var(--k)) #000c); }
+
+#poster .star { position: absolute; overflow: visible; will-change: transform, opacity; }
+#poster .star path { fill-rule: evenodd; }
+#poster .star .under { fill: var(--a); transform: translate(5px, 4px); }
+#poster .star .over { fill: var(--b); }
+#poster .star:nth-of-type(odd) { rotate: -7deg; }
+#poster .star:nth-of-type(even) { rotate: 5deg; }
+
+#poster .score { position: absolute; display: flex; align-items: center; justify-content: space-between; padding: 0 calc(24 * var(--k)); overflow: hidden; contain: strict;
+  color: var(--stock); will-change: transform; }
+#poster .score span { font: 700 calc(34 * var(--k)) / 1 var(--plain); }
+#poster .score b { font: 400 calc(116 * var(--k) * var(--fit, 1)) / 1 var(--loud); font-variant-numeric: tabular-nums; }
+
+/* The strip the venue pasted over it */
+#poster .strip { position: absolute; left: -5%; top: 25.5%; width: 110%; padding: calc(10 * var(--k)) 0 calc(14 * var(--k)); rotate: -9deg; text-align: center; text-transform: uppercase;
+  font: 400 calc(136 * var(--k)) / 1 var(--loud); letter-spacing: .03em; white-space: nowrap; background: #d0241b; color: #f3e6c4; will-change: transform, opacity;
+  clip-path: polygon(0 3%, 12% 0, 31% 3%, 52% 1%, 74% 4%, 100% 0, 99% 22%, 100% 47%, 98.8% 71%, 100% 98%, 81% 100%, 60% 97%, 38% 100%, 17% 97%, 1% 100%, 0 74%, 1.2% 49%, 0 25%); }
+#poster [data-mood="gold"]:not(.won) .strip { left: -5%; top: 5.5%; width: 40%; rotate: -16deg; font-size: calc(80 * var(--k)); background: #f3e6c4; color: #17120f; }
+#poster .strip:empty { display: none; }
+
+#poster .tape { position: absolute; top: calc(-16 * var(--k)); left: calc(-34 * var(--k)); width: calc(150 * var(--k)); height: calc(46 * var(--k)); rotate: -38deg; background: #e9dfc0b8;
+  clip-path: polygon(0 0, 3% 25%, 0 50%, 3% 75%, 0 100%, 100% 100%, 97% 75%, 100% 50%, 97% 25%, 100% 0); }
+#poster .tape + .tape { left: auto; right: calc(-34 * var(--k)); rotate: 36deg; }
+
+/* Two players: smaller posters with a name tag, buttons and verdict underneath */
+body #poster.duo { --h: min(76vh, 58vw); flex-direction: column; gap: calc(46 * var(--k)); padding-top: 2vh; }
+#poster.duo .sheets { display: flex; gap: calc(110 * var(--k)); }
+#poster.duo .sheet + .sheet { rotate: 1.2deg; }
+#poster.duo .who { display: block; position: absolute; top: calc(-30 * var(--k)); left: 50%; translate: -50% 0; padding: calc(10 * var(--k)) calc(34 * var(--k)) calc(13 * var(--k)); font: 400 calc(64 * var(--k)) / 1 var(--loud); white-space: nowrap; color: #17120f; background: var(--player); box-shadow: 0 calc(5 * var(--k)) calc(12 * var(--k)) #0009; }
+#poster .won .strip { background: #ffcf3f; color: #17120f; }
+#poster.duo .stubs { flex-direction: row; align-items: center; justify-content: center; gap: calc(50 * var(--k)); width: auto; }
+#poster.duo :is(.again, .songs) { width: calc(400 * var(--k)); padding-block: calc(24 * var(--k)) calc(20 * var(--k)); align-self: center; }
+#poster.duo button b { font-size: calc(66 * var(--k)); }
+#poster.duo .verdict { display: block; min-width: calc(760 * var(--k)); text-align: center; font: 400 calc(92 * var(--k)) / 1 var(--loud); white-space: nowrap; color: #ffe2a8; text-shadow: 0 2px 6px #000, 0 0 calc(40 * var(--k)) #000; }
+
+/* Buttons: two tickets with punched ends */
+#poster .stubs { flex: none; display: flex; flex-direction: column; gap: calc(30 * var(--k)); width: calc(400 * var(--k)); }
+#poster button { --r: calc(17 * var(--k)); --punch: radial-gradient(circle var(--r) at 0 50%, #0000 97%, #000) 0 0 / 51% 100% no-repeat, radial-gradient(circle var(--r) at 100% 50%, #0000 97%, #000) 100% 0 / 51% 100% no-repeat;
+  display: block; width: 100%; border: 0; padding: calc(34 * var(--k)) calc(20 * var(--k)) calc(30 * var(--k)); cursor: pointer; text-align: center; color: #17120f; background: #ffcf3f;
+  -webkit-mask: var(--punch); mask: var(--punch); transition: transform .12s; }
+#poster button b { display: block; font: 400 calc(84 * var(--k)) / 1 var(--loud); white-space: nowrap; }
+#poster button span { display: block; margin-top: calc(12 * var(--k)); font: 600 max(13px, calc(27 * var(--k))) / 1 var(--plain); }
+#poster .again { rotate: 1.5deg; }
+#poster .songs { background: #efdfb8; rotate: -1deg; width: 72%; align-self: center; padding-block: calc(22 * var(--k)) calc(18 * var(--k)); }
+#poster .songs b { font-size: calc(56 * var(--k)); }
+#poster button:hover { transform: scale(1.04); }
+#poster button:active { transform: scale(.97); }
+#poster button:focus-visible { outline: none; background: #fff; } /* an outline would be cut off by the mask */
+
+/* Narrow windows: tickets under the poster */
+@media (max-aspect-ratio: 23/20) {
+  body #poster:not(.duo) { --h: min(80vh, 118vw); flex-direction: column; gap: calc(40 * var(--k)); }
+  #poster:not(.duo) .stubs { flex-direction: row; justify-content: center; width: calc(860 * var(--k)); }
+  #poster:not(.duo) .again { flex: 1.5; }
+  #poster:not(.duo) .songs { flex: 1; align-self: stretch; }
+}
+
+/* Pasted up, stars stamped in, then everything is still. Only transform and opacity. */
+@media (prefers-reduced-motion: no-preference) {
+  #poster.in .sheet { animation: paste .34s cubic-bezier(.2, 1.2, .4, 1) backwards; }
+  #poster.in .star, #poster.in .strip { animation: stamp .24s cubic-bezier(.5, 0, .9, .6) backwards; }
+  #poster.in .stubs { animation: slide .35s .5s ease-out backwards; }
+}
+@keyframes paste { from { opacity: 0; transform: rotate(4deg) scale(1.14); } }
+@keyframes stamp { from { opacity: 0; transform: scale(2.1) rotate(10deg); } 60% { opacity: 1; } }
+@keyframes slide { from { opacity: 0; transform: translateX(6%); } }

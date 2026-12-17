@@ -1,0 +1,26 @@
+{
+  "name": "guitar-zero",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A Guitar Hero-style game where your phone is the guitar.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "concurrently -k -n web,ws -c cyan,magenta \"vite --host\" \"node --watch server/index.js\"",
+    "build": "vite build",
+    "start": "node server/index.js",
+    "chart": "node tools/make-chart.mjs",
+    "stems": "node tools/make-stems.mjs",
+    "models": "node tools/convert-models.mjs"
+  },
+  "dependencies": {
+    "qrcode": "^1.5.4",
+    "three": "^0.187.0",
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-basic-ssl": "^2.3.0",
+    "concurrently": "^9.1.0",
+    "vite": "^6.0.0"
+  }
+}

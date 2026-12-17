@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#0d0d0f" />
+  <title>Guitar Zero – Controller</title>
+  <link rel="stylesheet" href="/src/controller.css" />
+</head>
+<body>
+  <main id="start">
+    <p id="start-status">Connecting…</p>
+    <p id="start-player" hidden></p>
+    <form id="room-form" hidden>
+      <label for="room-code">Room code from the game screen</label>
+      <input id="room-code" maxlength="4" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="ABCD" />
+    </form>
+    <button id="go">Guitar mode</button>
+    <div id="start-skins" role="group" aria-label="Choose your guitar"></div>
+    <p class="hint">Then turn your phone sideways. Leave the portrait / rotation lock on.</p>
+  </main>
+
+  <!-- Drawn landscape, neck left. src/phone-layout.js turns it so the frets are at the camera end. -->
+  <div id="guitar" hidden>
+    <img id="skin" alt="" draggable="false" />
+    <svg id="strings"></svg>
+    <div id="frets"></div>
+    <div id="strum"><i></i><b class="blue"></b><b class="perfect"></b></div>
+    <!-- Coloured edges, each its own layer so only opacity changes -->
+    <div id="glow"><i class="ready"></i><i class="boosting"></i><i class="flick"></i><i class="missed"></i></div>
+    <div id="results" class="ui" hidden></div>
+    <i id="stripe"></i>
+    <p id="status"></p>
+    <button id="padlock" class="ui" aria-label="Lock">
+      <svg viewBox="0 0 48 48">
+        <circle class="track" cx="24" cy="24" r="21" />
+        <circle class="ring" cx="24" cy="24" r="21" pathLength="1" />
+        <path class="shackle" d="M18 23v-5a6 6 0 0 1 12 0v5" />
+        <rect x="15" y="22" width="18" height="13" rx="2.5" />
+      </svg>
+    </button>
+    <button id="gear" class="ui" aria-label="Choose a skin" hidden>
+      <svg viewBox="0 0 24 24">
+        <circle class="teeth" cx="12" cy="12" r="9" pathLength="16" />
+        <circle cx="12" cy="12" r="6" />
+        <circle cx="12" cy="12" r="2" />
+      </svg>
+    </button>
+    <div id="toast"></div>
+    <pre id="debug" hidden></pre>
+    <div id="picker" class="ui card" hidden>
+      <div id="skins"></div>
+      <button id="picker-close">Done</button>
+    </div>
+    <div id="tip" class="ui card" hidden>
+      <p>For a full lock, use <b>Screen pinning</b> (Android) or <b>Guided Access</b> (iPhone).</p>
+      <p>Leave the phone's portrait / rotation lock on. Hold the padlock to unlock this page. Flick the neck up for boost.</p>
+      <button id="tip-close">Got it</button>
+    </div>
+  </div>
+  <script type="module" src="/src/controller.js"></script>
+</body>
+</html>

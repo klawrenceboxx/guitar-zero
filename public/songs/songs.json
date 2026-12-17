@@ -1,0 +1,4 @@
+[
+  {"id":"demo","title":"Demo track","credit":"original test track","file":"demo.wav","bpm":120,"firstBeat":0},
+  {"id":"my-song","title":"My song","file":"my-song.mp3","bpm":120,"firstBeat":0}
+]

@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Guitar Zero</title>
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body class="screen">
+  <canvas id="game"></canvas>
+
+  <!-- Gauges, one set per player, filled in by src/render/hud.js -->
+  <div id="hud" hidden></div>
+  <div id="pops"></div>
+  <div id="count" hidden></div>
+
+  <button id="pause" aria-label="Pause" title="Pause (P)" hidden><svg viewBox="0 0 24 24"><path d="M7 4h4v16H7zM13 4h4v16h-4z" /></svg></button>
+  <div id="paused" hidden>
+    <h1>Paused</h1>
+    <button id="resume">Resume</button>
+    <div class="row"><button id="restart">Restart</button><button id="quit">Quit to songs</button></div>
+  </div>
+
+  <div id="pair">
+    <h1>Scan to play</h1>
+    <canvas id="qr"></canvas>
+    <p>or open <b id="url">…</b></p>
+    <p class="code">Room <span id="code">····</span></p>
+    <p id="status">Waiting for phone…</p>
+  </div>
+  <div id="menu" hidden>
+    <select id="song" aria-label="Song"></select>
+    <div id="modes" role="group" aria-label="Two-player mode" hidden></div>
+    <button id="start">Start</button>
+    <div class="row">
+      <label><input type="checkbox" id="nofail" /><span>No-fail<small>Play to the end, whatever happens</small></span></label>
+      <button id="calibrate">Calibrate</button>
+    </div>
+    <p id="note"></p>
+    <p id="solo">Two players? Scan the code with a second phone.</p>
+  </div>
+  <!-- Results screen, filled in by src/render/results.js -->
+  <div id="poster" hidden></div>
+  <div id="calib" hidden>
+    <h1>Calibration</h1>
+    <p id="calib-text"></p>
+    <div id="dots"></div>
+    <p class="hint">Use the same speakers and phone you'll play with. Esc to cancel.</p>
+  </div>
+  <script type="module" src="/src/screen.js"></script>
+</body>
+</html>

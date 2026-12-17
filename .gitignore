@@ -1,0 +1,20 @@
+node_modules
+.venv
+dist
+__pycache__
+.DS_Store
+.env*
+*.log
+
+# Your own music stays on your computer
+public/songs/stems
+public/songs/*.mp3
+public/songs/*.m4a
+public/songs/*.flac
+public/songs/*.ogg
+public/songs/*.wav
+!public/songs/demo.wav
+
+# Mixamo's terms don't allow sharing the raw character files
+*.fbx
+public/models/glb/*.glb

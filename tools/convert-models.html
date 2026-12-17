@@ -1,0 +1,118 @@
+<!doctype html>
+<!-- Opened by convert-models.mjs in headless Chrome: turns Mixamo FBX files into one small .glb per character. -->
+<script type="importmap">{ "imports": { "three": "/node_modules/three/build/three.module.js", "three/addons/": "/node_modules/three/examples/jsm/" } }</script>
+<script type="module">
+import * as THREE from 'three';
+import { FBXLoader } from 'three/addons/loaders/FBXLoader.js';
+import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
+import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
+
+const MAX_TEXTURE = 1024, WEBP_QUALITY = 0.86;
+const log = (text) => fetch('/log', { method: 'POST', body: text });
+
+// Textures become at most 1024 px WebP. The exporter reads the type from userData.
+function shrink(texture) {
+  if (!texture?.image || texture.userData.done) return texture;
+  const { width, height } = texture.image;
+  const k = Math.min(1, MAX_TEXTURE / Math.max(width, height));
+  const canvas = Object.assign(document.createElement('canvas'), { width: Math.round(width * k), height: Math.round(height * k) });
+  const ctx = canvas.getContext('2d');
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(texture.image, 0, 0, canvas.width, canvas.height);
+  texture.image = canvas;
+  texture.userData = { mimeType: 'image/webp', done: true, from: `${width}x${height}` };
+  return texture;
+}
+
+// glTF only has PBR materials. Names stay, the restyle code finds materials by them.
+function toStandard(m) {
+  return new THREE.MeshStandardMaterial({
+    name: m.name, color: m.color, map: shrink(m.map), normalMap: shrink(m.normalMap ?? null), roughness: 0.8, metalness: 0,
+    transparent: m.transparent, opacity: m.opacity, side: m.side,
+  });
+}
+
+// FBXLoader stacks a same-named copy of a bone for every mesh that uses it. Keep the outermost, which is the
+// one the clips move, so names stay unique and each bone is animated once.
+function mergeBones(model) {
+  const extra = [];
+  model.traverse((o) => { if (o.isBone && o.parent?.isBone && o.parent.name === o.name) extra.push(o); });
+  const keep = (b) => { while (b.parent?.isBone && b.parent.name === b.name) b = b.parent; return b; };
+  model.traverse((o) => { if (o.isSkinnedMesh) o.skeleton.bones = o.skeleton.bones.map(keep); });
+  for (const b of extra.reverse()) {
+    b.updateMatrix();
+    for (const child of [...b.children]) { child.applyMatrix4(b.matrix); b.parent.add(child); }
+    b.removeFromParent();
+  }
+  return extra.length;
+}
+
+// Rotations everywhere, position only on the hips. Sideways drift is taken out so the loop ends where it starts.
+function cleanClip(clip, name) {
+  const tracks = clip.tracks.filter((t) => t.name.endsWith('.quaternion') || /Hips\.position$/.test(t.name));
+  const hips = tracks.find((t) => t.name.endsWith('.position'));
+  let drift = [0, 0];
+  if (hips) {
+    const v = hips.values, n = hips.times.length, end = (n - 1) * 3;
+    drift = [v[end] - v[0], v[end + 2] - v[2]];
+    for (let i = 0; i < n; i++) {
+      const u = hips.times[i] / hips.times[n - 1];
+      v[i * 3] -= drift[0] * u; v[i * 3 + 2] -= drift[1] * u;
+    }
+  }
+  const out = new THREE.AnimationClip(name, clip.duration, tracks);
+  out.optimize();
+  return { out, drift };
+}
+
+async function convert({ id, mesh, clips, height }) {
+  const started = performance.now(), loader = new FBXLoader();
+  const files = new Map(); // the mesh file is usually also the idle clip
+  const load = async (f) => { if (!files.has(f)) files.set(f, await loader.loadAsync(`/public/models/${f}`)); return files.get(f); };
+  const model = await load(mesh);
+  // FBXLoader resolves before its embedded textures are decoded
+  const textures = new Set();
+  model.traverse((o) => { if (o.isMesh) for (const m of [].concat(o.material)) for (const t of [m.map, m.normalMap]) if (t) textures.add(t); });
+  for (let i = 0; i < 600 && [...textures].some((t) => !t.image?.width); i++) await new Promise((r) => setTimeout(r, 50));
+
+  // metres, feet on the ground
+  model.updateMatrixWorld(true);
+  const box = new THREE.Box3().setFromObject(model), tall = box.max.y - box.min.y;
+  await log(`${id}: ${tall.toFixed(1)} units tall -> ${height} m`);
+  model.scale.multiplyScalar(height / tall);
+  model.position.y = -box.min.y * height / tall;
+  const lights = [];
+  model.traverse((o) => {
+    if (o.isLight || o.isCamera) lights.push(o);
+    if (!o.isMesh) return;
+    const before = o.geometry.attributes.position.count;
+    const mats = [].concat(o.material).map(toStandard);
+    o.material = Array.isArray(o.material) ? mats : mats[0];
+    o.geometry.deleteAttribute('color'); o.geometry.deleteAttribute('uv1');
+    o.geometry = mergeVertices(o.geometry, 1e-4); // FBX comes in without an index
+    log(`  ${o.name}: ${before / 3} triangles, ${before} -> ${o.geometry.attributes.position.count} vertices, ${mats.map((m) => `"${m.name}" map ${m.map?.userData.from ?? 'none'} normal ${m.normalMap?.userData.from ?? 'none'}${m.transparent ? ' transparent' : ''} #${m.color.getHexString()}`).join(', ')}`);
+  });
+  lights.forEach((l) => l.removeFromParent());
+  await log(`  merged ${mergeBones(model)} duplicate bones`);
+
+  const animations = [];
+  for (const [name, file] of Object.entries(clips)) {
+    const source = (await load(file)).animations.reduce((a, b) => (b.tracks.length > (a?.tracks.length ?? 0) ? b : a), null);
+    if (!source) throw new Error(`${file} has no animation in it`);
+    const { out, drift } = cleanClip(source, name);
+    animations.push(out);
+    await log(`  clip ${name}: ${out.duration.toFixed(2)} s, ${out.tracks.length} tracks, removed drift ${drift.map((d) => d.toFixed(1)).join(' / ')}`);
+  }
+  model.animations = [];
+  const glb = await new GLTFExporter().parseAsync(model, { binary: true, animations, onlyVisible: false });
+  await fetch(`/save/${id}.glb`, { method: 'POST', body: glb });
+  await log(`  ${id}.glb: ${(glb.byteLength / 1048576).toFixed(2)} MB in ${((performance.now() - started) / 1000).toFixed(1)} s`);
+}
+
+try {
+  for (const job of await (await fetch('/jobs')).json()) await convert(job);
+  await fetch('/done', { method: 'POST', body: '' });
+} catch (err) {
+  await fetch('/done', { method: 'POST', body: String(err?.stack ?? err) });
+}
+</script>
